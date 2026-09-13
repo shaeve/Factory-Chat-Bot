@@ -386,6 +386,32 @@ def main() -> int:
     # setting CHROMA_PATH moves the store for BOTH without them drifting apart.
     client = chromadb.PersistentClient(path=str(config.CHROMA_PATH))
 
+    # Say which encoder built the index, and where.
+    #
+    # embedder() falls back silently when sentence-transformers is missing.
+    # That is correct for a laptop without torch, and wrong for the server: a
+    # failed torch install would build the whole index with the 128-token ONNX
+    # model and raise nothing, leaving 66% of the corpus unembedded and the
+    # safety gate calibrated against distances it will never see again. The
+    # only symptom would be a bot that hands off to legal aid more than it
+    # should. So the run states it, and an index built on the server is
+    # checkable after the fact.
+    fallback = using_fallback_embedder()
+    print(f"store    -> {config.CHROMA_PATH}")
+    print(f"embedder -> {type(embedder()).__name__}"
+          f"{'  <-- FALLBACK' if fallback else ''}")
+    if fallback:
+        print(
+            "\n!! Built with chroma's bundled ONNX model, not "
+            "sentence-transformers.\n"
+            "!! It truncates at 128 tokens: 28 of 31 chunks are longer, and\n"
+            "!! 66% of the corpus will not be embedded. MIN_SIMILARITY is\n"
+            "!! calibrated per embedder - see embedder() above.\n"
+            "!! If this is the server, sentence-transformers failed to "
+            "install.",
+            file=sys.stderr,
+        )
+
     # Rebuild rather than upsert. Upsert never deletes, so a chunk removed from
     # the corpus stays in the index and stays retrievable — and the chunks this
     # project removes are removed for safety reasons (the worked example with a
