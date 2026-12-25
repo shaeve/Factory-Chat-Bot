@@ -3,7 +3,7 @@
 End-to-end webhook tests. Run: py -3.11 test_server.py
 
 Drives the real FastAPI app with simulated Twilio requests. Nothing is sent and
-no model is called — Twilio's send and the pipeline are both stubbed — so this
+no model is called — the transport and the pipeline are both stubbed — so this
 proves the wiring rather than the answers, which the other suites cover.
 
 Needs the full stack (fastapi, uvicorn, python-multipart, httpx, chromadb).
@@ -19,6 +19,7 @@ os.environ["TWILIO_ACCOUNT_SID"] = "AC" + "0" * 32
 os.environ["TWILIO_AUTH_TOKEN"] = TOKEN
 os.environ["TWILIO_WHATSAPP_FROM"] = "whatsapp:+14155238886"
 
+import meta_whatsapp  # noqa: E402
 import query  # noqa: E402
 import server  # noqa: E402
 import whatsapp  # noqa: E402
@@ -40,6 +41,21 @@ def check(name, cond):
 whatsapp.send = lambda to, body: SENT.append((to, body))
 server.whatsapp.send = whatsapp.send
 whatsapp.load_env = lambda *a, **kw: None
+
+# Pin the transport instead of trusting server.transport() to choose Twilio.
+#
+# transport() returns "Meta when it is configured, Twilio otherwise", so
+# patching only the Twilio sender left this suite silently depending on Meta
+# being BROKEN. The day the four WHATSAPP_* values were filled in, transport()
+# began returning meta_whatsapp, the patch above stopped being reached, SENT
+# stayed empty, and the suite died on SENT[0] with an IndexError.
+#
+# The red test was the lesser problem. meta_whatsapp.send is a real POST to
+# graph.facebook.com, so this suite had quietly started making live Cloud API
+# calls against a production token. Stub that too: a unit test must never be
+# one filled-in credential away from messaging a real phone.
+server.transport = lambda: whatsapp
+meta_whatsapp.send = whatsapp.send
 
 _FAKE = query.Answer(
     text="Do not let the body go without a post-mortem.",

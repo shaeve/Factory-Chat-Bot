@@ -81,6 +81,25 @@ http://localhost:8000, takes about 15 seconds to load the embedding model.
 Answers come back in roughly 3 seconds after that.
 
 ```bash
+share_demo.bat
+```
+
+Same thing, plus an ngrok tunnel, and it prints the public https link to paste
+into a call. A separate file on purpose: `run_demo.bat` exposes nothing, and
+putting the laptop on the public internet should be a deliberate double-click
+rather than a side effect. It pre-flights the interpreter, `.env`, the Groq
+key, the index and ngrok *before* starting anything, because each of those
+fails several minutes later and presents as a different bug.
+
+Visitors hit ngrok's "You are about to visit" interstitial first and must click
+**Visit Site**. That is unavoidable on the free plan — a traffic policy adding
+`ngrok-skip-browser-warning` does not suppress it (tested 25 Dec 2026). Click
+through it once yourself before sharing the link.
+
+The web chat writes nothing to `cases.db` — every `tracker.` call sits in the
+WhatsApp handler — so a public demo link logs no personal data.
+
+```bash
 py -3.11 -m uvicorn server:app --port 8000    # same thing, manual
 py -3.11 query.py --test                      # all 8 cases through the CLI
 py -3.11 ingest.py                            # rebuild the vector store
@@ -182,12 +201,19 @@ a repealed statute". Both were replaced with something deterministic.
 | **Compensation calculator** | s.76 sets the formula as 50% of monthly wages × an age factor, but delegates the minimum amount (s.76(1)(a)) and the wage ceiling (s.76(3)) to Central Government notifications not in the Act. Until found, the bot explains the method and refuses to state a total. **Enforced in code — do not "fix" this.** |
 | **Citing the settlement provision** | The old protection was repealed; the Code protects families differently. A lawyer must confirm before the bot cites anything. |
 | **Hindi / Punjabi answers** | The validator checks the *English* answer. Machine-translating it would put unchecked text in front of a family. Voice *input* via Whisper would be safe; output is not. |
-| **WhatsApp delivery** | Meta adapter is built and tested but **not configured** — the four `WHATSAPP_*` values in `.env` are empty. Twilio is built but a trial account cannot send free-form text at all (error 21654), only pre-approved templates. |
+| **WhatsApp delivery** | ~~Not configured — the four `WHATSAPP_*` values are empty.~~ **Stale; corrected 25 Dec 2026.** All four are now set with plausible shapes (app secret 32 chars, access token 234, phone id 16 digits) and `meta_whatsapp.credentials_look_wrong()` returns `None`. Two things still stand between this and a real message: the access token may be a 24-hour API Setup token rather than a System User token, and Meta's callback URL still points at the ngrok domain that belongs to another account (see below). Neither has been tested end to end. Twilio is built but a trial account cannot send free-form text at all (error 21654), only pre-approved templates. |
 | **Anything reaching a real family** | Legal partner sign-off. Non-negotiable. |
 
-ngrok domain, when a tunnel is needed: `flop-prayer-dimple.ngrok-free.dev`
+ngrok domain, when a tunnel is needed: `pedigree-hacksaw-renovate.ngrok-free.dev`
 (static, but the agent must be running — `ngrok http 8000`). The Meta webhook
 path is `/meta`; Twilio's is `/whatsapp`.
+
+**This note used to name `flop-prayer-dimple.ngrok-free.dev`, which is wrong.**
+That domain came over from fork A and belongs to a different ngrok account;
+asking for it fails with `ERR_NGROK_320: This domain is reserved for another
+account`. Verified 25 Dec 2026 — the domain above is the one this machine's
+authtoken can actually claim, and it was identical across three restarts, so
+the link is stable and safe to write down.
 
 ---
 
