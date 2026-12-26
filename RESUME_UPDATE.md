@@ -61,8 +61,10 @@ Three things are worth adding that probably aren't there yet:
    single most concrete safety number you have.
 2. **The deliberate refusal** (compensation calculator). Shipping a refusal is
    a maturity signal most student projects can't offer.
-3. **Scale and rigour markers**: 3,555 lines of Python across 15 modules,
-   815 lines of tests across 6 suites, 72 assertions passing.
+3. **Scale and rigour markers**: 3,611 lines of Python — 2,740 across 9
+   application modules plus 871 across 6 test suites — and 93 assertions
+   passing. (Quote the split, not a single total: an interviewer who adds
+   "15 modules" and "6 suites" will notice the 15 already includes the 6.)
 
 Drop anything vague like "built an AI chatbot" or "integrated an LLM" — those
 describe a weekend project. The measurements are what distinguish this.
@@ -120,7 +122,7 @@ When someone says "tell me about this project":
 | "Real-time" | ~3s per answer, ~15s cold start. Just say that; it's fine. |
 
 **One number to handle carefully.** The intent classifier scored **22/22** with
-zero misroutes — but 13 of those cases are few-shot examples inside the
+zero misroutes — but **14** of those 22 cases are few-shot examples inside the
 classifier's own prompt, so scoring them measures recall of the prompt, not
 generalisation. On a held-out set it scored 9/10. **Volunteer this before
 you're asked.** Raising it yourself reads as rigour; having it extracted from
@@ -134,9 +136,11 @@ conversation.
 
 | Claim | Source |
 |---|---|
-| 3,555 lines Python, 15 modules | `wc -l *.py`, 25 Dec 2026 |
-| 815 lines of tests, 6 suites | `wc -l test_*.py` |
-| 72 assertions passing | `test_gate` 14, `test_meta` 28, `test_whatsapp` 17, `test_ratelimit` 13 — all PASS, 25 Dec 2026 |
+| 2,740 lines across 9 application modules | `cat $(ls *.py \| grep -v ^test_) \| wc -l`, 27 Dec 2026 |
+| 871 lines across 6 test suites | `wc -l test_*.py` |
+| 93 assertions passing | printed PASS lines: `test_gate` 13, `test_meta` 27, `test_whatsapp` 16, `test_ratelimit` 12, `test_server` 25. Measured 27 Dec 2026, excludes `test_classify` (needs a Groq key). |
+| 9/10 on the held-out intent set | `NOTES_engineering_log.md:687` — a *separate* set from the 22, not a subset |
+| Peak RSS 126 MB | `DEPLOY_RENDER.md:6` |
 | 31 chunks, 10 corpus files, ~14,100 words | `chunk_manifest.json`, `knowledge_base/` |
 | Repealed chunk rank #1 at 0.786 | `CLAUDE.md` → Measured results |
 | Weather 0.653 vs real question 0.598 | same |

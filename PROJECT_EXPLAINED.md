@@ -377,7 +377,7 @@ handled, so a redelivery cannot produce a second answer.
 | `chat.html` | Web chat demo, showing provenance beside each answer. |
 | `metadata_schema.md` | Field definitions and the seven gate rules, in prose. |
 | `requirements.txt`, `render.yaml`, `.python-version` | Deployment. |
-| `test_*.py` | Five test files. No pytest — each prints PASS/FAIL per check and exits non-zero. |
+| `test_*.py` | Six test files. No pytest — each prints PASS/FAIL per check and exits non-zero. |
 
 ### The `Answer` object
 
@@ -581,12 +581,20 @@ Both zero-tolerance cells hold: no `settlement_pressure` input misclassified,
 and no `out_of_scope` input given a real label.
 
 **A methodological caveat worth raising yourself in an interview:** the spec
-uses its thirteen boundary cases as few-shot examples in the classifier prompt
-*and* as the test set. Scoring those measures recall of the prompt, not
+uses its **fourteen** few-shot examples from the classifier prompt as the
+first fourteen entries of the test set — verified verbatim, so only **8 of the
+22** cases are genuinely unseen. Scoring those measures recall of the prompt, not
 generalisation. A separate held-out set was added for that reason; on it the
 classifier scored 9/10, with the one miss being "is there any pension scheme
 for widows in punjab" → `death_case` instead of `out_of_scope`. That was later
-fixed in the corpus by adding explicit negative examples, not by tuning.
+**not** fixed. Corrected 27 Dec 2026: an earlier draft of this document
+claimed it had been fixed by adding negative examples. It has not been.
+`NOTES_engineering_log.md:705` still lists it as outstanding ("the out_of_scope
+boundary needs more held-out probes before launch, and probably a few more
+negative examples in the prompt"), and `classify.py` contains no pension
+example. The blast radius is small — it routes to RAG, retrieval finds nothing
+about pensions, and the gate refuses safely, so it is a wrong handoff rather
+than a wrong answer — but it is open, not closed.
 
 ### 9.4 Rate limits, measured rather than documented
 

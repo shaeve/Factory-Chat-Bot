@@ -174,9 +174,12 @@ a repealed statute". Both were replaced with something deterministic.
 1. **`upsert` never deletes.** A chunk removed from the corpus for a safety
    reason stayed retrievable. `ingest.py` now rebuilds.
 2. **Similarity scores are embedder-specific.** Chroma's bundled ONNX build
-   truncates at 256 tokens; the same questions score 0.24–0.55 there against
+   truncates at **128** tokens; the same questions score 0.24–0.55 there against
    0.60–0.78 under sentence-transformers. `MIN_SIMILARITY` is calibrated per
-   embedder.
+   embedder. (This entry said 256 until 27 Dec 2026. 128 is read straight off
+   the model's own `tokenizer.json` — see `ingest.embedder()`, which recorded
+   the correction months earlier while this list kept the stale figure. A wrong
+   number in the *do-not-reintroduce* list is the worst place for one.)
 3. **Reasoning tokens come out of `max_tokens`.** The classifier shipped with
    `max_tokens=20` for a five-token label and intermittently returned *200 OK
    with empty content*, failing silently into the fallback and letting

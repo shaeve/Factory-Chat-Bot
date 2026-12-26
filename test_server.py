@@ -13,11 +13,44 @@ import base64
 import hashlib
 import hmac
 import os
+import tempfile
 
 TOKEN = "test_auth_token_not_real"
 os.environ["TWILIO_ACCOUNT_SID"] = "AC" + "0" * 32
 os.environ["TWILIO_AUTH_TOKEN"] = TOKEN
 os.environ["TWILIO_WHATSAPP_FROM"] = "whatsapp:+14155238886"
+
+# Give Meta its own test credentials rather than inheriting the real ones.
+#
+# This is the cause-level fix for the bug the sender stubs below treat. Every
+# import here runs config.load_env(), which pulls the LIVE WhatsApp token and
+# Groq key out of .env into os.environ for the whole run. That is what made
+# server.transport() flip from Twilio to Meta the day .env was filled in, and
+# it is what made a unit test one missing stub away from messaging a real
+# phone. Pinned values here mean the suite tests the same wiring on every
+# machine, whatever .env happens to hold. test_meta.py already does this.
+os.environ["WHATSAPP_PHONE_NUMBER_ID"] = "123456789012345"
+os.environ["WHATSAPP_ACCESS_TOKEN"] = "test_access_token_not_real"
+os.environ["WHATSAPP_APP_SECRET"] = "test_app_secret_not_real"
+os.environ["WHATSAPP_VERIFY_TOKEN"] = "test_verify_token_not_real"
+
+# Keep the tracker out of the real cases.db.
+#
+# _handle_locked() calls tracker.connect(), get_or_create_case() and
+# log_turn(), none of them stubbed - so every run of this suite was issuing a
+# real LDH-xxxx case ID for the fake number below into the file a legal
+# partner is meant to audit. Found one already there. tracker reads this at
+# import, so it has to be set before "import server" below.
+os.environ["CASES_DB_PATH"] = os.path.join(
+    tempfile.gettempdir(), "fsb_test_cases.db"
+)
+
+# Removed at startup so the run is deterministic. Otherwise the suite's result
+# depends on whether a previous run left the file behind: the FIRST message
+# from a sender creates the case and the answer then carries a reference
+# number, and every later one does not.
+if os.path.exists(os.environ["CASES_DB_PATH"]):
+    os.remove(os.environ["CASES_DB_PATH"])
 
 import meta_whatsapp  # noqa: E402
 import query  # noqa: E402
@@ -103,7 +136,14 @@ check("returns 200", r.status_code == 200)
 check("returns TwiML", "<Response/>" in r.text)
 check("two messages sent: holding, then answer", len(SENT) == 2)
 check("holding message goes first", SENT[0][1] == query.HOLDING)
-check("answer follows", SENT[1][1] == _FAKE.text)
+# This was a bare equality against _FAKE.text, and it passed only because the
+# real cases.db already held this number from an earlier run, so is_new_case
+# was False and no reference line was appended. The suite was reading leftover
+# production state. With a fresh DB the case is always new, so assert what a
+# family actually receives - answer first, reference number after it.
+check("answer follows", SENT[1][1].startswith(_FAKE.text))
+check("and a new case carries its reference number",
+      "Your reference number is LDH-" in SENT[1][1])
 check("both go to the sender", all(to == form["From"] for to, _ in SENT))
 
 print("\na Twilio retry does not answer twice")
