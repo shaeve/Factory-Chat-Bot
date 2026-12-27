@@ -54,8 +54,13 @@ from ingest import (
 #
 # Calibrated per embedder, because the scale does not transfer:
 # sentence-transformers spans 0.598-0.776 over the test questions, chroma's
-# ONNX fallback spans 0.242-0.551 because it truncates chunks at 256 tokens.
-# See embedder() in ingest.py. The ONNX figure is provisional, from one run.
+# ONNX fallback spans 0.242-0.551 because it truncates chunks at 128 tokens.
+# (This comment said 256 until 27 Dec 2026. 128 is read straight off the model's
+# own tokenizer.json; see embedder() in ingest.py, which recorded the correction
+# on 13 Sep 2026 while this line kept the stale figure. The gap matters: at 128,
+# 28 of the 31 chunks are longer than the window and about two thirds of the
+# corpus is never embedded at all.)
+# The ONNX figure is provisional, from one run.
 _ST_MIN_SIMILARITY = 0.55
 _ONNX_MIN_SIMILARITY = 0.20
 MIN_SIMILARITY = (
@@ -569,9 +574,11 @@ def main() -> int:
     if using_fallback_embedder():
         print(
             "\n!! Running on chroma's bundled ONNX embedder, which truncates "
-            f"chunks at 256 tokens.\n   Threshold lowered to {MIN_SIMILARITY} "
-            "to compensate. Scores below are NOT comparable\n   to the ones in "
-            "the task write-ups — install sentence-transformers for those."
+            f"chunks at 128 tokens.\n   28 of the 31 chunks are longer than "
+            "that, so about two thirds of the corpus\n   is never embedded. "
+            f"Threshold lowered to {MIN_SIMILARITY} to compensate. Scores "
+            "below\n   are NOT comparable to the ones in the task write-ups. "
+            "Install sentence-transformers\n   for those."
         )
 
     def progress(msg: str) -> None:

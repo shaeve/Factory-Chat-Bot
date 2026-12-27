@@ -3068,7 +3068,7 @@ is inspectability is a real defect. All found on 27 December 2026 `[run]`.
 
 | Where | Says | Reality |
 |---|---|---|
-| `query.py:57`, `query.py:572` | ONNX truncates at **256** tokens | **128**, read off `tokenizer.json`. Line 572 prints this to the user at runtime. |
+| `query.py:57`, `query.py:572` | ONNX truncates at **256** tokens | **128**, read off `tokenizer.json`. Line 572 printed this to the user at runtime. **Fixed 27 Dec 2026**: both now say 128, and the runtime warning also states that 28 of 31 chunks exceed the window. |
 | `README.md:83` | Install on "3.11 or 3.12, 3.14 has no wheels for these yet" | Backwards. `py -3.14` is the only interpreter on this machine with chromadb. |
 | `README.md:87,91,95,120,124`, `server.py:5`, `test_server.py:3` | `py -3.11` | Selects nothing. The 3.11 that exists is uv-managed and invisible to the launcher. |
 | `test_classify.py:182` | "set GROQ_API_KEY to run them" | The actual gate is `LIVE_CLASSIFIER=1`. The key is already set. |
@@ -4177,8 +4177,9 @@ model change.
 **Third: fix the stale numbers.**
 
 Listed in section 12.10. An hour of work. One of them, the `256` at
-`query.py:572`, prints a wrong figure to the user at runtime, and for a project
+`query.py:572`, printed a wrong figure to the user at runtime, and for a project
 whose argument is inspectability, misleading documentation is a real defect.
+**That one was fixed on 27 December 2026**; the rest of the table stands.
 
 Everything below is worth doing and none of it is worth doing before these three.
 
@@ -6111,12 +6112,12 @@ Listed plainly. These are gaps, not details.
 ## A.3 Where the code and the notes disagree
 
 Found while writing this guide. **The code is treated as correct** and the notes
-as stale, except where stated. None of these were changed; they are recorded
-here so the next person is not misled.
+as stale, except where stated. Items 1 and 2 have since been fixed; the rest are
+recorded here so the next person is not misled.
 
 | # | Disagreement | What is actually true |
 |---|---|---|
-| 1 | `query.py:57` and `query.py:572` say the ONNX fallback truncates at **256 tokens** | It is **128**, as `ingest.py:57` states and `tokenizer.json` confirms. **`query.py:572` prints the wrong number to the user at runtime.** This is the one worth fixing in code. |
+| 1 | `query.py:57` and `query.py:572` said the ONNX fallback truncates at **256 tokens** | It is **128**, as `ingest.py:56` states and `tokenizer.json` confirms. Line 572 printed the wrong number to the user at runtime. **Fixed on 27 December 2026**: the comment now carries the correction and its date, and the runtime warning at `query.py:577` says 128 and adds that 28 of the 31 chunks exceed the window, so about two thirds of the corpus goes unembedded. All five offline suites still pass, 101 assertions unchanged. |
 | 2 | `README.md` said to install on "3.11 or 3.12, 3.14 has no wheels for these yet" | Backwards. 3.14 has the wheels; the 3.11 on this machine is uv-managed and the `py` launcher will not select it. **Fixed in the README as part of this work.** |
 | 3 | `server.py:5` and `test_server.py:3` still say `py -3.11` | That command selects nothing on this machine and exits non-zero. Not changed: they are comments in files outside this task's scope. |
 | 4 | CLAUDE.md: "Fabricated contacts, prompt rules only: 3 of 6 answers" | The recorded run shows 3 of 8 cases. The denominator 6 cannot be reconstructed. |
