@@ -47,8 +47,9 @@ if errorlevel 1 (
     echo.
 )
 
-echo   Starting. First run takes about 15 seconds while the
-echo   embedding model loads - the browser opens by itself.
+echo   Starting. First run takes up to about 30 seconds while
+echo   the embedding model loads. The browser opens by itself
+echo   once the server actually answers - not before.
 echo.
 echo   Chat here:  http://localhost:8010
 echo   Status:     http://localhost:8010/health
@@ -57,8 +58,17 @@ echo   Leave this window OPEN. Closing it stops the bot.
 echo ============================================================
 echo.
 
-REM Open the browser once the server has had time to come up.
-start "" cmd /c "timeout /t 18 >nul & start http://localhost:8010"
+REM Poll for the server instead of guessing at it. This was "timeout /t 18",
+REM a fixed sleep. Measured 27 Dec 2026: a cold start took 30s, so the browser
+REM opened 12s early onto a dead port, and the page then said "Something went
+REM wrong reaching the server" - which reads as a broken bot rather than a slow
+REM one. Polling also opens the browser sooner when the model is already
+REM cached. The probe uses 127.0.0.1, not localhost: uvicorn binds IPv4 only,
+REM while localhost resolves to ::1 first, so the probe spends 2284ms on a
+REM dead IPv6 attempt before falling back - against 22ms straight to IPv4
+REM (measured 27 Dec 2026). The browser is still sent to localhost, which
+REM handles the fallback itself and is the friendlier address to read out.
+start "" /min powershell -NoProfile -Command "for($i=0;$i -lt 150;$i++){ try{ $null = Invoke-WebRequest -Uri 'http://127.0.0.1:8010/health' -TimeoutSec 2 -UseBasicParsing; Start-Process 'http://localhost:8010'; break } catch { Start-Sleep -Milliseconds 400 } }"
 
 %PY% -m uvicorn server:app --port 8010
 
