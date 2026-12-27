@@ -9,7 +9,7 @@ cd /d "%~dp0"
 title Factory Accident Support Bot - PUBLIC LINK
 
 REM The reserved domain for this machine's ngrok account. Passed explicitly
-REM rather than letting a bare "ngrok http 8000" return whatever it returns:
+REM rather than letting a bare "ngrok http 8010" return whatever it returns:
 REM if the reservation is ever lost, ngrok fails loudly with ERR_NGROK_320
 REM instead of quietly serving a different URL than the one written down.
 set "NGROK_DOMAIN=pedigree-hacksaw-renovate.ngrok-free.dev"
@@ -96,20 +96,20 @@ if errorlevel 1 (
 )
 echo   [x] ngrok present
 
-REM Port 8000 already taken is the likeliest failure in the real scenario:
+REM Port 8010 already taken is the likeliest failure in the real scenario:
 REM you double-click run_demo.bat, then think "I need the link too" and
 REM double-click this. Without this check uvicorn dies on WinError 10048
 REM immediately BELOW a banner that has just told the room to open a URL.
-%PY% -c "import socket,sys; s=socket.socket(); r=s.connect_ex(('127.0.0.1',8000)); s.close(); sys.exit(0 if r else 1)" >nul 2>&1
+%PY% -c "import socket,sys; s=socket.socket(); r=s.connect_ex(('127.0.0.1',8010)); s.close(); sys.exit(0 if r else 1)" >nul 2>&1
 if errorlevel 1 (
-    echo   FAIL: something is already listening on port 8000.
+    echo   FAIL: something is already listening on port 8010.
     echo         You probably have run_demo.bat open already. Close that
     echo         window first, then run this one.
     echo.
     pause
     exit /b 1
 )
-echo   [x] port 8000 free
+echo   [x] port 8010 free
 
 REM A free ngrok account gets ONE agent session. A tunnel left over from a
 REM previous run - closing the window with the X leaves it behind, see the
@@ -134,18 +134,18 @@ REM other one - the Meta webhook may be served by a second agent, and killing
 REM it by image name would take that down silently.
 echo   Opening the public tunnel...
 set "NGROK_PID="
-for /f "usebackq delims=" %%P in (`powershell -NoProfile -Command "(Start-Process ngrok -ArgumentList 'http','--url=%NGROK_DOMAIN%','8000' -WindowStyle Minimized -PassThru).Id" 2^>nul`) do set "NGROK_PID=%%P"
+for /f "usebackq delims=" %%P in (`powershell -NoProfile -Command "(Start-Process ngrok -ArgumentList 'http','--url=%NGROK_DOMAIN%','8010' -WindowStyle Minimized -PassThru).Id" 2^>nul`) do set "NGROK_PID=%%P"
 
 REM Ask ngrok's own API what it got, rather than printing NGROK_DOMAIN blind.
 REM If the reservation failed, the agent is dead and this correctly reports
 REM nothing - printing a URL that turned out to be wrong in front of an
 REM audience is exactly the failure this script exists to prevent.
-REM Filtered on the tunnel forwarding to :8000, not tunnels[0]: with another
+REM Filtered on the tunnel forwarding to :8010, not tunnels[0]: with another
 REM agent present the web API can be a different one's.
 set "PUBURL="
 for /l %%i in (1,1,15) do (
     if not defined PUBURL (
-        for /f "usebackq delims=" %%U in (`%PY% -c "import json,urllib.request as u; d=json.load(u.urlopen('http://127.0.0.1:4040/api/tunnels',timeout=3)); print(next(t['public_url'] for t in d['tunnels'] if t['config']['addr'].endswith(':8000') and t['public_url'].startswith('https')))" 2^>nul`) do set "PUBURL=%%U"
+        for /f "usebackq delims=" %%U in (`%PY% -c "import json,urllib.request as u; d=json.load(u.urlopen('http://127.0.0.1:4040/api/tunnels',timeout=3)); print(next(t['public_url'] for t in d['tunnels'] if t['config']['addr'].endswith(':8010') and t['public_url'].startswith('https')))" 2^>nul`) do set "PUBURL=%%U"
         if not defined PUBURL ping -n 2 127.0.0.1 >nul
     )
 )
@@ -167,8 +167,8 @@ if defined PUBURL (
     echo   The local demo below still works either way.
 )
 echo ------------------------------------------------------------
-echo   Your own screen:  http://localhost:8000
-echo   Status:           http://localhost:8000/health
+echo   Your own screen:  http://localhost:8010
+echo   Status:           http://localhost:8010/health
 echo.
 echo   First question takes about 15 seconds while the embedding
 echo   model loads. Every one after that is about 3 seconds.
@@ -181,9 +181,9 @@ echo ============================================================
 echo.
 
 REM Open the local page once the server has had time to come up.
-start "" cmd /c "timeout /t 18 >nul & start http://localhost:8000"
+start "" cmd /c "timeout /t 18 >nul & start http://localhost:8010"
 
-%PY% -m uvicorn server:app --port 8000
+%PY% -m uvicorn server:app --port 8010
 
 REM uvicorn has returned, so this window is closing. Take the tunnel with it -
 REM otherwise the laptop stays publicly reachable with nothing behind it.

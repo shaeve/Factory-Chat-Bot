@@ -119,13 +119,13 @@ need a temporary public address.
 
 ```
 cd "D:\Factorysafetychatbot\factory chat bot updated"
-uvicorn server:app --port 8000
+uvicorn server:app --port 8010
 ```
 
 **Terminal 2 — start ngrok:**
 
 ```
-ngrok http 8000
+ngrok http 8010
 ```
 
 (If you don't have it: download from ngrok.com, free account, one-time
@@ -134,7 +134,7 @@ ngrok http 8000
 ngrok prints a line like:
 
 ```
-Forwarding  https://a1b2-49-36-xx-xx.ngrok-free.app -> http://localhost:8000
+Forwarding  https://a1b2-49-36-xx-xx.ngrok-free.app -> http://localhost:8010
 ```
 
 Copy that **https://** address. **Leave both terminals running.**

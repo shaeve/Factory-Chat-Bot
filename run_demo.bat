@@ -50,17 +50,17 @@ if errorlevel 1 (
 echo   Starting. First run takes about 15 seconds while the
 echo   embedding model loads - the browser opens by itself.
 echo.
-echo   Chat here:  http://localhost:8000
-echo   Status:     http://localhost:8000/health
+echo   Chat here:  http://localhost:8010
+echo   Status:     http://localhost:8010/health
 echo.
 echo   Leave this window OPEN. Closing it stops the bot.
 echo ============================================================
 echo.
 
 REM Open the browser once the server has had time to come up.
-start "" cmd /c "timeout /t 18 >nul & start http://localhost:8000"
+start "" cmd /c "timeout /t 18 >nul & start http://localhost:8010"
 
-%PY% -m uvicorn server:app --port 8000
+%PY% -m uvicorn server:app --port 8010
 
 echo.
 echo   Server stopped.

@@ -121,10 +121,10 @@ py -3.11 -m pip install fastapi uvicorn python-multipart httpx
 ```
 
 ```bash
-py -3.11 -m uvicorn server:app --port 8000
+py -3.11 -m uvicorn server:app --port 8010
 ```
 
-Expose port 8000 publicly (ngrok, or the Twilio CLI) and paste `<public-url>/whatsapp`
+Expose port 8010 publicly (ngrok, or the Twilio CLI) and paste `<public-url>/whatsapp`
 into the Twilio sandbox's "When a message comes in" field. Check `/health` first —
 it reports whether the credentials are the right shape before a message arrives.
 

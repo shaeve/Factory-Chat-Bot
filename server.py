@@ -2,9 +2,9 @@
 """
 WhatsApp webhook for the factory accident support bot.
 
-    py -3.11 -m uvicorn server:app --port 8000
+    py -3.11 -m uvicorn server:app --port 8010
 
-Then expose port 8000 publicly (ngrok, or the Twilio CLI) and paste that URL
+Then expose port 8010 publicly (ngrok, or the Twilio CLI) and paste that URL
 plus /whatsapp into the Twilio sandbox's "When a message comes in" box.
 
 Two design points worth knowing before changing anything here.

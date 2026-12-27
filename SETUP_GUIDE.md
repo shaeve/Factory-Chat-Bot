@@ -226,7 +226,7 @@ Part 3 didn't finish. Run the pip command again and watch for errors.
 **Double-click `run_demo.bat`** in the project folder.
 
 A terminal window opens, and after about 15 seconds your browser opens at
-`http://localhost:8000`.
+`http://localhost:8010`.
 
 **Leave that terminal window open.** Closing it stops the bot.
 
@@ -251,11 +251,11 @@ That panel is the most interesting part of the whole project.
 Run it manually instead. Terminal in the project folder:
 
 ```
-python -m uvicorn server:app --port 8000
+python -m uvicorn server:app --port 8010
 ```
 
 Wait for `Application startup complete`, then open
-**http://localhost:8000** in your browser yourself.
+**http://localhost:8010** in your browser yourself.
 
 ### To stop it
 
@@ -303,13 +303,13 @@ winget install --id Cloudflare.cloudflared
 **Terminal 1 — the bot:**
 ```
 cd "D:\Factorysafetychatbot"
-python -m uvicorn server:app --port 8000
+python -m uvicorn server:app --port 8010
 ```
 Wait for `Application startup complete`.
 
 **Terminal 2 — the tunnel:**
 ```
-cloudflared tunnel --url http://localhost:8000
+cloudflared tunnel --url http://localhost:8010
 ```
 
 It prints a box containing an address like
@@ -361,7 +361,7 @@ The Groq key is missing or wrong. Check `.env`:
 - Any spaces or quotes around the key?
 - Is the key still valid at console.groq.com?
 
-Check by opening **http://localhost:8000/health** — it shows where the key
+Check by opening **http://localhost:8010/health** — it shows where the key
 came from.
 
 ### "401 Unauthorized" or "190 Authentication Error"
@@ -404,8 +404,8 @@ That's it, for the web version.
 
 | | |
 |---|---|
-| Chat page | http://localhost:8000 |
-| Status check | http://localhost:8000/health |
+| Chat page | http://localhost:8010 |
+| Status check | http://localhost:8010/health |
 
 **Project identifiers** (only needed for the WhatsApp part):
 
@@ -420,8 +420,8 @@ That's it, for the web version.
 
 **Starting it again after a restart** (WhatsApp version):
 
-1. Terminal 1: `python -m uvicorn server:app --port 8000`
-2. Terminal 2: `cloudflared tunnel --url http://localhost:8000`
+1. Terminal 1: `python -m uvicorn server:app --port 8010`
+2. Terminal 2: `cloudflared tunnel --url http://localhost:8010`
 3. Copy the new tunnel address and redo step 7.4 — **the address changes
    every time**
 4. Leave both windows open

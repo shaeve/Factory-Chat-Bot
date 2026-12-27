@@ -14,7 +14,7 @@ bot.
 
 ```
 cd "D:\Factorysafetychatbot"
-py -3.14 -m uvicorn server:app --port 8000
+py -3.14 -m uvicorn server:app --port 8010
 ```
 
 Wait for `Application startup complete.`
@@ -22,7 +22,7 @@ Wait for `Application startup complete.`
 ### Window 2 — the tunnel
 
 ```
-cloudflared tunnel --url http://localhost:8000
+cloudflared tunnel --url http://localhost:8010
 ```
 
 It prints a box with a URL like `https://xxxx-xxxx.trycloudflare.com`.

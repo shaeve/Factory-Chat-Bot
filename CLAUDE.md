@@ -77,7 +77,7 @@ run_demo.bat
 ```
 
 Double-click, or run from the project folder. Starts the server, opens
-http://localhost:8000, takes about 15 seconds to load the embedding model.
+http://localhost:8010, takes about 15 seconds to load the embedding model.
 Answers come back in roughly 3 seconds after that.
 
 ```bash
@@ -100,7 +100,7 @@ The web chat writes nothing to `cases.db` — every `tracker.` call sits in the
 WhatsApp handler — so a public demo link logs no personal data.
 
 ```bash
-py -3.11 -m uvicorn server:app --port 8000    # same thing, manual
+py -3.11 -m uvicorn server:app --port 8010    # same thing, manual
 py -3.11 query.py --test                      # all 8 cases through the CLI
 py -3.11 ingest.py                            # rebuild the vector store
 ```
@@ -208,7 +208,7 @@ a repealed statute". Both were replaced with something deterministic.
 | **Anything reaching a real family** | Legal partner sign-off. Non-negotiable. |
 
 ngrok domain, when a tunnel is needed: `pedigree-hacksaw-renovate.ngrok-free.dev`
-(static, but the agent must be running — `ngrok http 8000`). The Meta webhook
+(static, but the agent must be running — `ngrok http 8010`). The Meta webhook
 path is `/meta`; Twilio's is `/whatsapp`.
 
 **This note used to name `flop-prayer-dimple.ngrok-free.dev`, which is wrong.**
