@@ -276,10 +276,10 @@ this project. If you don't have those, you can't do this part.
 Four values, from whoever set up the Meta account:
 
 ```
-WHATSAPP_PHONE_NUMBER_ID=1345222155332777
+WHATSAPP_PHONE_NUMBER_ID=YOUR_PHONE_NUMBER_ID
 WHATSAPP_ACCESS_TOKEN=EAAxxxxx...
 WHATSAPP_APP_SECRET=xxxxx
-WHATSAPP_VERIFY_TOKEN=factorybot-verify-7c1f9a4e2b
+WHATSAPP_VERIFY_TOKEN=YOUR_VERIFY_TOKEN
 ```
 
 > The **access token** may have expired. If so, get a new one:
@@ -412,11 +412,11 @@ That's it, for the web version.
 | | |
 |---|---|
 | Test phone number | +1 555 673-0218 |
-| Phone Number ID | 1345222155332777 |
+| Phone Number ID | YOUR_PHONE_NUMBER_ID |
 | WhatsApp Business Account ID | 1788321545655212 |
 | Meta App ID | 1080506964446302 |
 | Webhook path | **`/meta`** — not `/webhook` |
-| Verify token | `factorybot-verify-7c1f9a4e2b` |
+| Verify token | `YOUR_VERIFY_TOKEN` |
 
 **Starting it again after a restart** (WhatsApp version):
 

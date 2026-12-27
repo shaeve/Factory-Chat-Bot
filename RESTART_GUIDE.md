@@ -42,7 +42,7 @@ The tunnel URL **changes every time**, so Meta has to be updated.
 5. **Configure Webhooks** → **Edit**
 6. **Callback URL:** the new tunnel URL **+ `/meta`** on the end
    e.g. `https://xxxx-xxxx.trycloudflare.com/meta`
-7. **Verify token:** `factorybot-verify-7c1f9a4e2b`
+7. **Verify token:** `YOUR_VERIFY_TOKEN`
 8. **Verify and save**
 
 > There is no "WhatsApp" item in the sidebar — the WhatsApp settings live
@@ -111,11 +111,11 @@ Expect `success : True`.
 | | |
 |---|---|
 | Test number | +1 555 673-0218 |
-| Phone Number ID | 1345222155332777 |
+| Phone Number ID | YOUR_PHONE_NUMBER_ID |
 | WhatsApp Business Account ID | 1788321545655212 |
 | App ID | 1080506964446302 |
 | Webhook path | **`/meta`** (not `/webhook`) |
-| Verify token | `factorybot-verify-7c1f9a4e2b` |
+| Verify token | `YOUR_VERIFY_TOKEN` |
 | Web chat (no WhatsApp needed) | `run_demo.bat` |
 
 ---
