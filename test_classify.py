@@ -12,6 +12,15 @@ confusion matrix. Two rows must be perfect:
 Without GROQ_API_KEY the classifier layer cannot run, so the LLM-decided cases
 are reported as SKIP rather than silently passing. The keyword layer is
 deterministic and always runs — which is the point of having it.
+
+The live cases are opt-in, behind LIVE_CLASSIFIER=1. They are billed Groq
+calls, so a reflexive full-suite run before a demo could spend the daily token
+budget at the worst possible moment; and they are non-deterministic, so a green
+run proves less than it appears to. The default run is free, offline and
+repeatable. Run the live matrix deliberately, when the classifier prompt or its
+few-shot examples have actually changed:
+
+    LIVE_CLASSIFIER=1 py -3.14 test_classify.py
 """
 
 import contextlib
@@ -25,7 +34,8 @@ from classify import (
     settlement_keyword_hit,
 )
 
-HAVE_KEY = bool(os.environ.get("GROQ_API_KEY"))
+LIVE = os.environ.get("LIVE_CLASSIFIER") == "1"
+HAVE_KEY = LIVE and bool(os.environ.get("GROQ_API_KEY"))
 
 # (question, expected label, note). The thirteen from the spec table, then the
 # eight Day-1 cases, then the misroutes worth guarding against by name.
@@ -109,7 +119,13 @@ def routing_checks() -> list[str]:
 
 
 def main() -> int:
-    print(f"\nclassifier: {'live' if HAVE_KEY else 'NO KEY — LLM cases skipped'}")
+    if HAVE_KEY:
+        state = "live — billed Groq calls"
+    elif LIVE:
+        state = "LIVE_CLASSIFIER=1 but no GROQ_API_KEY — LLM cases skipped"
+    else:
+        state = "offline — set LIVE_CLASSIFIER=1 to run the billed LLM cases"
+    print(f"\nclassifier: {state}")
 
     matrix: dict[tuple[str, str], int] = {}
     fails, skips = [], []

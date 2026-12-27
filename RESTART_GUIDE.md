@@ -66,6 +66,11 @@ Open in a browser: **your tunnel URL + `/health`**
 
 You want `"ok": true`. If the page doesn't load, the tunnel is down.
 
+Over the tunnel that is *all* you get, on purpose — which services are
+wired up, where each key came from and how many families have written in
+are nobody else's business. For the full diagnostic, open
+**http://localhost:8010/health** on the laptop itself.
+
 ---
 
 ## If it stops working

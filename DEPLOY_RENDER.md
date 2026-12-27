@@ -119,10 +119,20 @@ raises "Collection does not exist".
 https://<service>.onrender.com/health
 ```
 
-Expect `"ok": true`, and `"groq_key"` / `"whatsapp_token"` reporting
-`environment` (on Render they come from the dashboard, not a `.env` file).
+Expect `"ok": true`. That is the whole public answer: the endpoint returns
+detail only to a local request with no `X-Forwarded-*` headers, and every
+request through Render's proxy carries them.
 
-Then, from the Shell tab:
+For the detail, use the Shell tab, where the request really is local:
+
+```bash
+curl -s http://127.0.0.1:$PORT/health
+```
+
+`"groq_key"` and `"whatsapp_token"` should report `environment` — on Render
+they come from the dashboard, not a `.env` file.
+
+Then, also from the Shell tab:
 
 ```bash
 python query.py --test
@@ -133,7 +143,8 @@ Compare against the sentence-transformers baseline — case 1 ≈ 0.77, case 3
 fallback encoder built the index.
 
 **Restart persistence.** Dashboard → **Manual Deploy** → **Restart service**.
-After it comes back, `/health` should still report the same `cases_logged`
+After it comes back, `/health` from the Shell tab should still report the
+same `cases_logged`
 count, and `python tracker.py` should list the same case IDs. The index should
 still be there — `python ingest.py` should not need re-running.
 

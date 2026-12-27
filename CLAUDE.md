@@ -76,9 +76,13 @@ value.
 run_demo.bat
 ```
 
-Double-click, or run from the project folder. Starts the server, opens
-http://localhost:8010, takes about 15 seconds to load the embedding model.
-Answers come back in roughly 3 seconds after that.
+Double-click, or run from the project folder. Starts the server and opens
+http://localhost:8010. Loading the embedding model takes up to about 30
+seconds (measured 30s cold, 27 Dec 2026). The launcher polls `/health` and
+opens the browser only once the server really answers — it used to sleep a
+fixed 18 seconds, which on a 30-second start opened the browser onto a dead
+port and showed "Something went wrong reaching the server". Answers come
+back in roughly 3 seconds after startup.
 
 ```bash
 share_demo.bat
@@ -100,9 +104,9 @@ The web chat writes nothing to `cases.db` — every `tracker.` call sits in the
 WhatsApp handler — so a public demo link logs no personal data.
 
 ```bash
-py -3.11 -m uvicorn server:app --port 8010    # same thing, manual
-py -3.11 query.py --test                      # all 8 cases through the CLI
-py -3.11 ingest.py                            # rebuild the vector store
+py -3.14 -m uvicorn server:app --port 8010    # same thing, manual
+py -3.14 query.py --test                      # all 8 cases through the CLI
+py -3.14 ingest.py                            # rebuild the vector store
 ```
 
 **Re-run `ingest.py` after any corpus edit.** It rebuilds rather than upserts,
@@ -111,11 +115,28 @@ deliberately: a chunk deleted for a safety reason must actually leave the index.
 Tests — all five should pass:
 
 ```bash
-py -3.11 test_gate.py && py -3.11 test_classify.py && py -3.11 test_ratelimit.py && py -3.11 test_whatsapp.py && py -3.11 test_meta.py
+py -3.14 test_gate.py && py -3.14 test_classify.py && py -3.14 test_ratelimit.py && py -3.14 test_whatsapp.py && py -3.14 test_meta.py
 ```
 
-`test_server.py` needs the full stack. `test_classify.py` skips 18 of 22 cases
-without a Groq key rather than failing.
+`test_server.py` needs the full stack, and sets its own fake WhatsApp
+credentials and a temp `cases.db` so it never touches the real ones or posts
+to Meta.
+
+`test_classify.py` runs offline by default. The live classifier matrix is
+billed and non-deterministic, so it is opt-in:
+
+```bash
+LIVE_CLASSIFIER=1 py -3.14 test_classify.py
+```
+
+Without the flag the LLM-decided cases report as `skip` — except any case
+expecting `settlement_pressure`, which still FAILS if the offline keyword
+layer misses it. That one must never be hidden behind a skip.
+
+**`py -3.11` is not installed on this machine.** `py -0` lists 3.15, 3.14 and
+two Astral-managed builds that the launcher does not expose as `-3.11`/`-3.12`.
+This file said `py -3.11` throughout until 27 Dec 2026; those commands could
+never have run here.
 
 ---
 

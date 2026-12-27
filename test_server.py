@@ -106,7 +106,11 @@ def fake_resolve(question, *, on_progress=None):
 server.query.resolve = fake_resolve
 
 URL = "http://testserver/whatsapp"
-client = TestClient(server.app)
+# client=("127.0.0.1", ...) because /health returns its diagnostic detail only
+# to a local request, and TestClient's default peer is the literal string
+# "testclient", which is not a loopback address. This is what a browser on the
+# laptop actually looks like to the server.
+client = TestClient(server.app, client=("127.0.0.1", 50000))
 
 
 def sign(form, url=URL):
@@ -204,6 +208,15 @@ print("\nhealth endpoint")
 h = client.get("/health").json()
 check("reports ok", h.get("ok") is True)
 check("reports credential state", h.get("twilio") == "configured")
+
+# ...but only to whoever is at the laptop. A visitor arriving down the ngrok
+# tunnel hits the same loopback socket, so the peer address cannot tell them
+# apart; the X-Forwarded-* headers the tunnel adds are the only giveaway.
+# Without this guard, a share link would hand a stranger the list of wired-up
+# services, where each key came from, and how many families have written in.
+for _h in ("X-Forwarded-For", "X-Forwarded-Proto", "X-Forwarded-Host"):
+    tunnelled = client.get("/health", headers={_h: "203.0.113.9"}).json()
+    check(f"{_h} hides the detail", tunnelled == {"ok": True})
 
 print(f"\n{'ALL PASS' if not FAILS else str(FAILS) + ' FAILURE(S)'}\n")
 raise SystemExit(1 if FAILS else 0)

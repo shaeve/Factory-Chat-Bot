@@ -359,11 +359,30 @@ async def chat(request: Request) -> dict:
 
 
 @app.get("/health")
-def health() -> dict:
+def health(request: Request) -> dict:
     # key_source is reported because a stale `setx GROQ_API_KEY` silently beats
     # a working key in .env and returns 401 from some shells and not others.
     # "environment (overriding .env)" here is the one-line diagnosis for a
     # class of bug that otherwise costs an afternoon.
+    #
+    # That diagnosis is for whoever is running the laptop, not for a stranger
+    # who was handed the share link. None of this leaks a credential VALUE, but
+    # it does say which services are wired up, where each key came from and how
+    # many families have written in - and that is nobody else's business.
+    #
+    # The test cannot simply be "is the peer loopback": ngrok forwards to
+    # 127.0.0.1, so a tunnelled request looks local at the socket. The tunnel
+    # gives itself away with the X-Forwarded-* headers it adds, so the absence
+    # of those is required too. Anything that is not plainly a local browser
+    # gets liveness and nothing else, which is all an uptime check ever needed.
+    tunnelled = any(
+        h in request.headers
+        for h in ("x-forwarded-for", "x-forwarded-host", "x-forwarded-proto")
+    )
+    peer = request.client.host if request.client else ""
+    if tunnelled or peer not in ("127.0.0.1", "::1"):
+        return {"ok": True}
+
     return {
         "ok": True,
         "transport": transport().__name__,

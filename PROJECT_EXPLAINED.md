@@ -375,9 +375,13 @@ handled, so a redelivery cannot produce a second answer.
 | `knowledge_base/*.md` | The corpus. Verified legal text with YAML frontmatter. |
 | `settlement_keywords.txt` | Trigger phrases, one per line, English / romanized / Devanagari / Gurmukhi. Editable without touching code. |
 | `chat.html` | Web chat demo, showing provenance beside each answer. |
+| `demo.html` | Static replay of the recorded runs. Opens with no server and no key, so the trace survives a dead laptop or a dead API quota. |
 | `metadata_schema.md` | Field definitions and the seven gate rules, in prose. |
+| `run_demo.bat` | Double-click launcher. Probes for the interpreter that actually has `chromadb`, starts the server on 8010, opens the browser once `/health` answers. Exposes nothing. |
+| `share_demo.bat` | The same, plus an ngrok tunnel, and it prints the public https link. Separate from `run_demo.bat` on purpose: putting the laptop on the public internet should be a deliberate second double-click, not a side effect of the first. Seven pre-flight checks run before anything starts. |
+| `build_deck.js` | Generates `Factory_Accident_Support_Bot.pptx`, the 10-slide deck. |
 | `requirements.txt`, `render.yaml`, `.python-version` | Deployment. |
-| `test_*.py` | Six test files. No pytest — each prints PASS/FAIL per check and exits non-zero. |
+| `test_*.py` | Six test files. No pytest — each prints PASS/FAIL per check and exits non-zero. The live classifier matrix is opt-in behind `LIVE_CLASSIFIER=1`, because those calls are billed. |
 
 ### The `Answer` object
 

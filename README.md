@@ -125,8 +125,10 @@ py -3.11 -m uvicorn server:app --port 8010
 ```
 
 Expose port 8010 publicly (ngrok, or the Twilio CLI) and paste `<public-url>/whatsapp`
-into the Twilio sandbox's "When a message comes in" field. Check `/health` first —
-it reports whether the credentials are the right shape before a message arrives.
+into the Twilio sandbox's "When a message comes in" field. Check
+`http://localhost:8010/health` first — it reports whether the credentials are the
+right shape before a message arrives. Ask it on the laptop, not through the public
+URL: over a tunnel the endpoint answers `{"ok": true}` and nothing more.
 
 Two things about this layer are deliberate:
 

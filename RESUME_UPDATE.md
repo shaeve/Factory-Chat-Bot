@@ -61,8 +61,8 @@ Three things are worth adding that probably aren't there yet:
    single most concrete safety number you have.
 2. **The deliberate refusal** (compensation calculator). Shipping a refusal is
    a maturity signal most student projects can't offer.
-3. **Scale and rigour markers**: 3,611 lines of Python — 2,740 across 9
-   application modules plus 871 across 6 test suites — and 93 assertions
+3. **Scale and rigour markers**: 3,659 lines of Python — 2,759 across 9
+   application modules plus 900 across 6 test suites — and 101 assertions
    passing. (Quote the split, not a single total: an interviewer who adds
    "15 modules" and "6 suites" will notice the 15 already includes the 6.)
 
@@ -136,9 +136,9 @@ conversation.
 
 | Claim | Source |
 |---|---|
-| 2,740 lines across 9 application modules | `cat $(ls *.py \| grep -v ^test_) \| wc -l`, 27 Dec 2026 |
-| 871 lines across 6 test suites | `wc -l test_*.py` |
-| 93 assertions passing | printed PASS lines: `test_gate` 13, `test_meta` 27, `test_whatsapp` 16, `test_ratelimit` 12, `test_server` 25. Measured 27 Dec 2026, excludes `test_classify` (needs a Groq key). |
+| 2,759 lines across 9 application modules | `cat $(ls *.py \| grep -v ^test_) \| wc -l`, 27 Dec 2026 |
+| 900 lines across 6 test suites | `wc -l test_*.py` |
+| 101 assertions passing | printed PASS lines: `test_gate` 13, `test_classify` 5, `test_ratelimit` 12, `test_whatsapp` 16, `test_meta` 27, `test_server` 28. Measured 27 Dec 2026, all six suites green. `test_classify` contributes only its offline keyword cases; the billed LLM matrix is opt-in behind `LIVE_CLASSIFIER=1` and is not counted here. |
 | 9/10 on the held-out intent set | `NOTES_engineering_log.md:687` — a *separate* set from the 22, not a subset |
 | Peak RSS 126 MB | `DEPLOY_RENDER.md:6` |
 | 31 chunks, 10 corpus files, ~14,100 words | `chunk_manifest.json`, `knowledge_base/` |
